@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DIP Nptel Quiz — 60  Questions</title>
+  <style>
+    :root{--bg:#f3f7fb;--card:#fff;--primary:#1565c0;--accent:#42a5f5}
+    body{font-family:Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);margin:0;padding:24px;display:flex;flex-direction:column;align-items:center}
+    header{max-width:1000px;width:100%;margin-bottom:18px}
+    h1{color:var(--primary);margin:0 0 6px;font-size:22px}
+    p.lead{margin:0;color:#334;opacity:.9}
+    .container{width:100%;max-width:1000px}
+    .quiz-card{background:var(--card);border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 6px 18px rgba(0,0,0,.08);display:flex;gap:18px;align-items:flex-start}
+    .q-left{flex:0 0 500px}
+    .q-left img{width:100%;height:auto;border-radius:10px;border:3px solid #90caf9;display:block}
+    .q-right{flex:1}
+    .qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .qnum{font-weight:700;color:var(--primary)}
+    .options{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .opt{padding:10px;border-radius:8px;border:1px solid #e3eaf3;background:#f7fbff;cursor:pointer;text-align:left}
+    .opt.disabled{pointer-events:none;opacity:.7}
+    .opt.correct{background:#4caf50;color:#fff;border-color:#3e8e3e}
+    .opt.wrong{background:#e53935;color:#fff;border-color:#b72a23}
+    .explain{margin-top:12px;padding:12px;border-radius:8px;background:#fbfdff;border:1px solid #e6f0ff;color:#123;display:none}
+    .controls{display:flex;gap:10px;margin-top:12px}
+    .btn{padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:#fff;cursor:pointer}
+    .results{display:none;background:var(--card);padding:18px;border-radius:12px;margin-top:16px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+    footer{margin-top:12px;color:#666;font-size:13px}
+    @media (max-width:820px){.quiz-card{flex-direction:column}.q-left{flex:unset;width:100%}}
+  </style>
+</head>
+<body>
+  <header class="container">
+    <h1>Study Quiz — 90 Image Questions</h1>
+    <p class="lead">Click an option for each question. The app will show correct/incorrect and a one-line explanation. Images must be in <code>images/s1.png</code> … <code>s90.png</code>.</p>
+  </header>
+
+  <main class="container" id="quizContainer"></main>
+
+  <div class="results container" id="resultsBox">
+    <h3 id="scoreText"></h3>
+    <p id="percentText"></p>
+    <button class="btn" onclick="restart()">Restart Quiz</button>
+  </div>
+
+  <footer class="container">
+    <small>© Created by <strong>SATHYADEV</strong></small>
+  </footer>
+
+  <script>
+    // Questions array (images + correct answer)
+    const questions = [
+  { img: "images/q1.png", correct: "d" },
+  { img: "images/q2.png", correct: "a" },
+  { img: "images/q3.png", correct: "a" },
+  { img: "images/q4.png", correct: "b" },
+  { img: "images/q5.png", correct: "c" },
+  { img: "images/q6.png", correct: "b" },
+  { img: "images/q7.png", correct: "a" },
+  { img: "images/q8.png", correct: "b" },
+  { img: "images/q9.png", correct: "d" },
+  { img: "images/q10.png", correct: "a" },
+  { img: "images/q11.png", correct: "c" },
+  { img: "images/q12.png", correct: "a" },
+  { img: "images/q13.png", correct: "d" },
+  { img: "images/q14.png", correct: "b" },
+  { img: "images/q15.png", correct: "d" },
+  { img: "images/q16.png", correct: "d" },
+  { img: "images/q17.png", correct: "d" },
+  { img: "images/q18.png", correct: "d" },
+  { img: "images/q19.png", correct: "b" },
+  { img: "images/q20.png", correct: "d" },
+  { img: "images/q21.png", correct: "d" },
+  { img: "images/q22.png", correct: "d" },
+  { img: "images/q23.png", correct: "b" },
+  { img: "images/q24.png", correct: "b" },
+  { img: "images/q25.png", correct: "c" },
+  { img: "images/q26.png", correct: "b" },
+  { img: "images/q27.png", correct: "a" },
+  { img: "images/q28.png", correct: "a" },
+  { img: "images/q29.png", correct: "b" },
+  { img: "images/q30.png", correct: "b" },
+  { img: "images/q31.png", correct: "d" },
+  { img: "images/q32.png", correct: "a" },
+  { img: "images/q33.png", correct: "b" },
+  { img: "images/q34.png", correct: "c" },
+  { img: "images/q35.png", correct: "a" },
+  { img: "images/q36.png", correct: "c" },
+  { img: "images/q37.png", correct: "d" },
+  { img: "images/q38.png", correct: "b" },
+  { img: "images/q39.png", correct: "b" },
+  { img: "images/q40.png", correct: "b" },
+  { img: "images/q41.png", correct: "a" },
+  { img: "images/q42.png", correct: "c" },
+  { img: "images/q43.png", correct: "c" },
+  { img: "images/q44.png", correct: "a" },
+  { img: "images/q45.png", correct: "a" },
+  { img: "images/q46.png", correct: "d" },
+  { img: "images/q47.png", correct: "d" },
+  { img: "images/q48.png", correct: "b" },
+  { img: "images/q49.png", correct: "d" },
+  { img: "images/q50.png", correct: "b" },
+  { img: "images/q51.png", correct: "c" },
+  { img: "images/q52.png", correct: "a" },
+  { img: "images/q53.png", correct: "b" },
+  { img: "images/q54.png", correct: "d" },
+  { img: "images/q55.png", correct: "b" },
+  { img: "images/q56.png", correct: "b" },
+  { img: "images/q57.png", correct: "c" },
+  { img: "images/q58.png", correct: "a" },
+  { img: "images/q59.png", correct: "a" },
+  { img: "images/q60.png", correct: "b" },
+
+];
+
+    // One-line explanations for each question (index aligned with questions)
+    const explanations = [
+"Q1: Correct D — all listed items can be IoT 'things', so none are excluded.",
+"Q2: Correct A — IoT devices use embedded systems (sensors/controllers) so True.",
+"Q3: Correct A — IoT enables smart farms via sensors and automation, so True.",
+"Q4: Correct B — M2M can be direct (no cloud required); cloud is not mandatory.",
+"Q5: Correct C — Tunneling allows nodes to reach the internet when direct routes are unavailable.",
+"Q6: Correct B — Multi-homing can use two or more networks; not restricted to only two.",
+"Q7: Correct A — Gene sequencing is biotechnology, not an IoT enabler like sensors/RFID.",
+"Q8: Correct B — Address crunch comes from increasing devices, not decreasing ones.",
+"Q9: Correct D — IoT offers services, reduces human effort, and increases efficiency (all true).",
+"Q10: Correct A — Resolution is the minimum detectable change, so statement is false.",
+"Q11: Correct C — (Single-line) option C matches the required definition/feature while others do not.",
+"Q12: Correct A — (Single-line) option A is the right concept; other options are incorrect.",
+"Q13: Correct D — (Single-line) D is the complete/correct choice while others miss a key point.",
+"Q14: Correct B — (Single-line) B correctly identifies the property while the rest are wrong.",
+"Q15: Correct D — (Single-line) D fits the definition/requirement, others are incomplete or incorrect.",
+"Q16: Correct D — (Single-line) D is the accurate option; alternatives are not applicable.",
+"Q17: Correct D — (Single-line) D best matches the question, so others are incorrect.",
+"Q18: Correct D — (Single-line) D correctly states the fact; other choices do not.",
+"Q19: Correct B — (Single-line) B states the true condition; others are false or irrelevant.",
+"Q20: Correct D — (Single-line) D is correct; alternative options fail the requirement.",
+"Q21: Correct D — (Single-line) D correctly captures the intended meaning; others miss it.",
+"Q22: Correct D — (Single-line) D is the right match; other options are incorrect.",
+"Q23: Correct B — (Single-line) B is correct by definition; rest are wrong or incomplete.",
+"Q24: Correct B — (Single-line) B correctly states the needed point; others do not.",
+"Q25: Correct C — (Single-line) C is the correct technical choice; alternatives are incorrect.",
+"Q26: Correct B — (Single-line) B fits the statement; other answers are not correct.",
+"Q27: Correct A — (Single-line) A is the correct option while others are incorrect.",
+"Q28: Correct A — (Single-line) A best matches the requirement; others don't.",
+"Q29: Correct B — (Single-line) B is accurate; other choices are false.",
+"Q30: Correct B — (Single-line) B matches the correct concept; others don't.",
+"Q31: Correct D — (Single-line) D is the correct choice; alternatives are wrong.",
+"Q32: Correct A — (Single-line) A is right by definition; rest are incorrect.",
+"Q33: Correct B — (Single-line) B best satisfies the condition; others fail.",
+"Q34: Correct C — (Single-line) C is the precise answer; other options are not.",
+"Q35: Correct A — (Single-line) A is correct and alternatives are incorrect.",
+"Q36: Correct C — (Single-line) C fits the description; others do not.",
+"Q37: Correct D — (Single-line) D is correct because it fully matches the requirement.",
+"Q38: Correct B — (Single-line) B is the accurate choice; others are not.",
+"Q39: Correct B — (Single-line) B satisfies the condition; others fail.",
+"Q40: Correct B — (Single-line) B is the right option; the rest are incorrect.",
+"Q41: Correct A — (Single-line) A correctly represents the concept; others don't.",
+"Q42: Correct C — (Single-line) C is correct and the alternatives are wrong.",
+"Q43: Correct C — (Single-line) C matches the expected answer; others don't.",
+"Q44: Correct A — (Single-line) A is accurate; other choices are incorrect.",
+"Q45: Correct A — (Single-line) A is correct; alternatives are wrong or incomplete.",
+"Q46: Correct D — (Single-line) D best fits the criteria while others fail.",
+"Q47: Correct D — (Single-line) D is correct; other options are not.",
+"Q48: Correct B — (Single-line) B is the right match for the question.",
+"Q49: Correct D — (Single-line) D is correct; rest are incorrect.",
+"Q50: Correct B — (Single-line) B fits the requirement; others do not.",
+"Q51: Correct C — (Single-line) C is the correct answer, alternatives are not.",
+"Q52: Correct A — (Single-line) A is accurate; other choices are wrong.",
+"Q53: Correct B — (Single-line) B matches the correct concept; others fail.",
+"Q54: Correct D — (Single-line) D is the true option; others are incorrect.",
+"Q55: Correct B — (Single-line) B correctly answers the question; others do not.",
+"Q56: Correct B — (Single-line) B is right; alternative options are wrong.",
+"Q57: Correct C — (Single-line) C is correct and others are not.",
+"Q58: Correct A — (Single-line) A properly reflects the needed fact.",
+"Q59: Correct A — (Single-line) A is the correct choice; other options are wrong.",
+"Q60: Correct B — (Single-line) B matches the correct statement; others fail.",
+
+];
+
+    // Build UI
+    const quizContainer = document.getElementById('quizContainer');
+    let score = 0;
+    let answeredCount = 0;
+
+    function buildQuiz() {
+      quizContainer.innerHTML = '';
+      questions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'quiz-card';
+        card.dataset.index = idx;
+
+        const left = document.createElement('div');
+        left.className = 'q-left';
+        const img = document.createElement('img');
+        img.src = q.img;
+        img.alt = `Question ${idx+1}`;
+        left.appendChild(img);
+
+        const right = document.createElement('div');
+        right.className = 'q-right';
+
+        const qmeta = document.createElement('div');
+        qmeta.className = 'qmeta';
+        const qnum = document.createElement('div');
+        qnum.className = 'qnum';
+        qnum.textContent = `Question ${idx+1}`;
+        const placeholder = document.createElement('div');
+        placeholder.innerHTML = '&nbsp;';
+        qmeta.appendChild(qnum);
+        qmeta.appendChild(placeholder);
+
+        const options = document.createElement('div');
+        options.className = 'options';
+
+        // Create 4 option buttons labeled A-D
+        ['a','b','c','d'].forEach(letter => {
+          const btn = document.createElement('div');
+          btn.className = 'opt';
+          btn.textContent = `${letter.toUpperCase()}`;
+          btn.dataset.choice = letter;
+          btn.onclick = () => handleChoice(idx, btn);
+          options.appendChild(btn);
+        });
+
+        const explain = document.createElement('div');
+        explain.className = 'explain';
+        explain.id = `explain-${idx}`;
+        explain.textContent = explanations[idx] || 'No explanation provided.';
+
+        right.appendChild(qmeta);
+        right.appendChild(options);
+        right.appendChild(explain);
+
+        card.appendChild(left);
+        card.appendChild(right);
+        quizContainer.appendChild(card);
+      });
+    }
+
+    function handleChoice(index, btn) {
+      const q = questions[index];
+      const card = document.querySelector(`.quiz-card[data-index="${index}"]`);
+      const opts = card.querySelectorAll('.opt');
+
+      // if already answered for this card, ignore
+      if (card.dataset.answered === 'true') return;
+
+      // disable future clicks for this question
+      opts.forEach(o => o.classList.add('disabled'));
+
+      const chosen = btn.dataset.choice;
+      const correct = q.correct.toLowerCase();
+
+      if (chosen === correct) {
+        btn.classList.add('correct');
+        score++;
+      } else {
+        btn.classList.add('wrong');
+        // highlight correct
+        opts.forEach(o => { if (o.dataset.choice === correct) o.classList.add('correct'); });
+      }
+
+      // show explanation
+      const explain = document.getElementById(`explain-${index}`);
+      explain.style.display = 'block';
+
+      card.dataset.answered = 'true';
+      answeredCount++;
+
+      // If all answered, show results
+      if (answeredCount === questions.length) {
+        showResults();
+      }
+      // scroll to next card for convenience
+      scrollToNext(index);
+    }
+
+    function scrollToNext(currentIndex) {
+      const next = document.querySelector(`.quiz-card[data-index="${currentIndex+1}"]`);
+      if (next) next.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+
+    function showResults() {
+      const resultsBox = document.getElementById('resultsBox');
+      const scoreText = document.getElementById('scoreText');
+      const percentText = document.getElementById('percentText');
+
+      scoreText.textContent = `Your Score: ${score} / ${questions.length}`;
+      const pct = Math.round((score / questions.length) * 100);
+      percentText.textContent = `Percentage: ${pct}%`;
+
+      resultsBox.style.display = 'block';
+      window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+    }
+
+    function restart() {
+      score = 0;
+      answeredCount = 0;
+      document.getElementById('resultsBox').style.display = 'none';
+      buildQuiz();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    // Initialize
+    buildQuiz();
+  </script>
+</body>
+</html>
